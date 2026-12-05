@@ -4,6 +4,7 @@ import tipcalc from "./routes/tipcalc";
 import qr from "./routes/qr";
 import weather from "./routes/weather";
 import news from "./routes/news";
+import newsReader from "./routes/reader";
 
 const app = new Hono();
 
@@ -35,5 +36,6 @@ app.route("/tipcalc", tipcalc);
 app.route("/qr", qr);
 app.route("/weather", weather);
 app.route("/news", news);
+app.route("/news/reader", newsReader);
 
 export default app;

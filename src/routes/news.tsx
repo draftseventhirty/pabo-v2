@@ -32,7 +32,7 @@ news.get("/", (c) => {
   const articleContent = c.req.query("article");
   return c.render(
     <div>
-      <form method="post" action="/news/reader">
+      <form method="post" action="/news/fetch">
         <input type="text" name="url"></input>
         <button>fetch</button>
       </form>
@@ -42,45 +42,15 @@ news.get("/", (c) => {
   );
 });
 
-news.post("/reader", async (c) => {
+news.post("/fetch", async (c) => {
   const form = await c.req.parseBody();
-  const url = String(form["url"] ?? "").trim();
-  const article = await getArticle(url);
-  const articleContent = article?.content ?? "article fetch failed";
-  const articleTitle = article?.title ?? "(no title)";
-  const articleAuthor = article?.byline ?? "Unknown Author";
-  const articleIsoDT = article?.publishedTime ?? "";
-  const articleDateDT = new Date(articleIsoDT);
-  const articleDateTime = articleDateDT.toLocaleString("sv-SE", { // sv-SE to get iso-8601
-    timeZone: 'UTC',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  }) + " UTC";
+  const url: string = form["url"].toString();
 
-  c.header("Content-Security-Policy", "script-src 'none'");
+  if (url === "") {
+    return c.redirect("/");
+  }
 
-  return c.render(
-    <main>
-      <article>
-        <header>
-          {articleAuthor}
-          <br />
-          {articleDateTime}
-        </header>
-        <br />
-        <section>
-          {raw(articleContent)}
-        </section>
-      </article>
-      <br />
-      <a href={url}>original article</a>
-      <br />
-      <br />
-      <a href="/news">back to news homepage</a>
-    </main>,
-    { pageTitle: articleTitle },
+  return c.redirect(
+    `/news/reader?url=${encodeURIComponent(url)}`,
   );
 });
