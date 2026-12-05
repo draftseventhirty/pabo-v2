@@ -39,14 +39,16 @@ news.get("/", async (c) => {
   const articleAuthor = article?.byline ?? "Unknown Author";
   const articleIsoDT = article?.publishedTime ?? "";
   const articleDateDT = new Date(articleIsoDT);
-  const articleDateTime = articleDateDT.toLocaleString("sv-SE", { // sv-SE to get iso-8601
-    timeZone: 'UTC',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  }) + " UTC";
+  const articleDateTime =
+    articleDateDT.toLocaleString("sv-SE", {
+      // sv-SE to get iso-8601
+      timeZone: "UTC",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }) + " UTC";
 
   c.header("Content-Security-Policy", "script-src 'none'");
 
@@ -59,9 +61,7 @@ news.get("/", async (c) => {
           {articleDateTime}
         </header>
         <br />
-        <section>
-          {raw(articleContent)}
-        </section>
+        <section>{raw(articleContent)}</section>
       </article>
       <br />
       <a href={url}>original article</a>

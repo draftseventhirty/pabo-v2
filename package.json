@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@hono/vite-dev-server": "^0.26.1",
+    "feedsmith": "^3.1.0",
     "hono": "^4.13.16"
   },
   "devDependencies": {

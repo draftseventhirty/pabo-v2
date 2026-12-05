@@ -5,6 +5,6 @@ import ssrPlugin from "vite-ssr-components/plugin";
 export default defineConfig({
   plugins: [cloudflare({ viteEnvironment: { name: "worker" } }), ssrPlugin()],
   optimizeDeps: {
-    exclude: ["linkedom"],
+    exclude: ["linkedom", "feedsmith"],
   },
 });

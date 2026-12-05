@@ -1,56 +1,58 @@
 import { Hono } from "hono";
-import { html, raw } from "hono/html";
-import { Readability } from "@mozilla/readability";
-import { parseHTML } from "linkedom";
+import { parseRssFeed } from "feedsmith";
+import type { FC } from "hono/jsx";
+import newsFeeds from "../newsfeeds.json";
 
 const news = new Hono();
 
 export default news;
 
-export async function getArticle(url: string) {
-  const response = await fetch(url);
-  const html = await response.text();
-
-  // parseHTML returns a standard DOM document compatible with Readability
-  const { document } = parseHTML(html);
-  document
-    .querySelectorAll(
-      "img, picture, source, svg, video, audio, iframe, object, embed, pre",
-    )
-    .forEach((el) => el.remove());
-
-  // Optional: set base URL so relative links/images resolve properly
-  const base = document.createElement("base");
-  base.href = url;
-  document.head.appendChild(base);
-
-  const reader = new Readability(document);
-  return reader.parse();
-}
+const FeedList: FC = () => {
+  return (
+    <ul>
+      {newsFeeds.map(([title, url]) => (
+        <li key={url}>
+          <a
+            href={`/news/articles?feed=${url}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+};
 
 news.get("/", (c) => {
-  const articleContent = c.req.query("article");
   return c.render(
-    <div>
-      <form method="post" action="/news/fetch">
-        <input type="text" name="url"></input>
-        <button>fetch</button>
-      </form>
-      {/*<article id="info">{articleContent ?? "article content appears here..."}</article>*/}
-    </div>,
+    <main>
+      <FeedList />
+    </main>,
     { pageTitle: "news" },
   );
 });
 
-news.post("/fetch", async (c) => {
-  const form = await c.req.parseBody();
-  const url: string = form["url"].toString();
+news.get("/articles", async (c) => {
+  const feedUrl = c.req.query("feed") ?? "nothing";
+  const response = await fetch(feedUrl);
+  const xml = await response.text();
+  const feed = parseRssFeed(xml);
 
-  if (url === "") {
-    return c.redirect("/");
-  }
-
-  return c.redirect(
-    `/news/reader?url=${encodeURIComponent(url)}`,
+  return c.render(
+    <main>
+      <ul>
+        {feed.items?.map((item) => (
+          <li key={item.guid ?? item.link}>
+            <a href={`/news/reader?url=${item.link}`}>
+              {item.title ?? item.link}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href="/news">back to all feeds</a>
+    </main>,
+    { pageTitle: feed.title },
   );
 });
