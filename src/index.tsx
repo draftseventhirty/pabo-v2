@@ -26,7 +26,7 @@ app.get("/", (c) => {
       <br />
       <a href="/weather">weather</a>
       <br />
-      <a href="/news">news renderer</a>
+      <a href="/news">news</a>
     </main>,
     { pageTitle },
   );
